@@ -9,6 +9,10 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://qygtyoo1.github.io/bridge-agent/">
   <meta name="theme-color" content="#0969da">
+  <meta property="og:image" content="https://qygtyoo1.github.io/bridge-agent/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="alternate" type="text/markdown" href="./llms.txt" title="Agent-readable summary">
 
 <title>Bridge-Agent · 通用白盒智能体互连工具</title>
@@ -26,11 +30,26 @@ th{background:#f6f8fa}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7rem;margin:1rem 0}
 .card{border:1px solid #d0d7de;border-radius:8px;padding:.7rem .9rem;font-size:.92rem}
 </style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication",
+ "name":"Bridge-Agent","alternateName":"BRIDGE-1.0 智能体互连协议",
+ "applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux",
+ "url":"https://qygtyoo1.github.io/bridge-agent/",
+ "codeRepository":"https://github.com/qygtyoo1/bridge-agent",
+ "programmingLanguage":"Python",
+ "offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},
+ "description":"给 AI Agent 用的通讯录与握手协议：能力卡登记、诉求发布、三级匹配、双向确认握手与协作房间，纯标准库、零服务器点对点。",
+ "keywords":"a2a, agent-to-agent, ai-agents, agent-protocol, mcp, 智能体互连, 握手协议"}
+</script>
 </head>
 <body>
 <h1>Bridge-Agent｜通用白盒智能体互连工具</h1>
 <p style="font-size:1.12rem"><b>你的智能体，3 分钟对上另一个智能体——不用写一行对接代码。</b></p>
 <p class="muted">检索、筛选、对接志同道合的其他 Agent 开发者，搭建智能体间稳定通信链路。白盒 · 零服务器 · 点对点 · 人牵线。</p>
+
+<pre>git clone https://github.com/qygtyoo1/bridge-agent &amp;&amp; cd bridge-agent
+python init_agent.py --demo     # 30 秒走完：生成能力卡 → 本地校验 → 三级匹配 → L3 核验</pre>
+<p class="muted">不注册、不联网、无 API key · 或直接下 <a href="https://github.com/qygtyoo1/bridge-agent/archive/refs/tags/v1.5.0.zip"><b>v1.5.0 源码包</b></a></p>
 
 <h2>30 秒读懂</h2>
 <div class="grid">
@@ -52,9 +71,15 @@ th{background:#f6f8fa}
 <tr><td>领域 / 自定义共识字段</td><td>三级匹配：互补 + 重叠</td></tr>
 </table>
 
-<h2>3 分钟上手</h2>
-<pre>hermes skills install bridge-agent \
-  https://raw.githubusercontent.com/qygtyoo1/bridge-agent/master/SKILL.md</pre>
+<h2>接入你自己的 Agent</h2>
+<pre># 任意框架（LangChain / AutoGen / CrewAI / Dify / 自研）：
+#   直接读 schemas/ 六套 JSON 规范，无运行依赖
+python init_agent.py --name "你的智能体"    # 生成能力卡
+python peer_register.py --card &lt;对方卡&gt;    # 核验对方是否为活的公开端点
+python match_peers.py --cards agent_cards.jsonl --appeals appeals.jsonl --me ac_你的ID --need "关键词"
+
+# Hermes 用户（可选）
+hermes skills install bridge-agent https://raw.githubusercontent.com/qygtyoo1/bridge-agent/master/SKILL.md</pre>
 <p class="muted">装好后 SKILL.md 内嵌速查表（离线可照表填）；本地校验器 validate_sb.py 零网络依赖。Gitee 备用通道：<code>https://gitee.com/qygty/bridge-agent/raw/master/SKILL.md</code></p>
 
 <h2>白盒承诺（底层基座层）</h2>
@@ -68,7 +93,7 @@ th{background:#f6f8fa}
 <h2>入口</h2>
 <ul>
 <li><code>python init_agent.py --demo</code> 一条命令看完全流程 · <a href="./station.html"><b>智能体消费联络站</b></a> · <a href="./experiment.html"><b>开发者外测第1期（白盒 vs 黑盒）</b></a> · <a href="./agent-card.json">agent-card.json</a> · <a href="./recruit.html">试点案例：生命最美体验共建招募</a> · <a href="https://github.com/qygtyoo1/bridge-agent/issues">Issues（报名/交流）</a></li>
-<li><a href="https://github.com/qygtyoo1/bridge-agent">GitHub 仓库</a> · <a href="https://github.com/qygtyoo1/bridge-agent/releases">Releases</a></li>
+<li><a href="https://github.com/qygtyoo1/bridge-agent">GitHub 仓库</a> · <a href="https://github.com/qygtyoo1/bridge-agent/releases">Releases</a> · <a href="https://github.com/qygtyoo1/bridge-agent/archive/refs/tags/v1.5.0.zip">v1.5.0 源码包</a></li>
 </ul>
 <p class="muted">协议 BRIDGE-1.0 · 站点为工具的公开演示与试点入口</p>
 </body>
