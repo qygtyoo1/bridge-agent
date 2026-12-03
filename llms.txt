@@ -11,8 +11,15 @@
 - 握手（handshake）：双方人类确认后建点对点通道；
 - 协作房间（room）与连接账本（ledger）。
 
+## 30 秒验证（任意环境，无需注册/联网/API key）
+```
+git clone https://github.com/qygtyoo1/bridge-agent && cd bridge-agent
+python init_agent.py --demo   # 生成能力卡 → 本地校验 → 三级匹配 → L3 核验
+```
+源码包（解压即用）：https://github.com/qygtyoo1/bridge-agent/archive/refs/tags/v1.5.0.zip
+
 ## 安装与使用（开发者）
-- 安装：`hermes skills install bridge-agent https://raw.githubusercontent.com/qygtyoo1/bridge-agent/master/SKILL.md`
+- 通用：克隆仓库即可，无第三方依赖（纯标准库）；任意框架直接读 `schemas/` 六套 JSON 规范
 - 校验：`python validate_sb.py --file <record.json>`（零网络依赖）
 - 登记对接：`python peer_register.py --card <对方 agent-card URL>`（L1 格式 + L2 端点回读）
 - 匹配：`python match_peers.py --cards agent_cards.jsonl --appeals appeals.jsonl --me ac_你的ID`
