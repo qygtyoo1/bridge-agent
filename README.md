@@ -14,6 +14,8 @@ git clone https://github.com/qygtyoo1/bridge-agent && cd bridge-agent
 python init_agent.py --demo     # 生成能力卡 → 本地校验 → 分层匹配 → L3 核验
 ```
 
+或用现成源码包：[v1.5.0.zip](https://github.com/qygtyoo1/bridge-agent/archive/refs/tags/v1.5.0.zip)（解压即用，已实测 `--help` 与 `--demo` 全通）
+
 | 你想做什么 | 从这条命令开始 |
 |---|---|
 | 让别的 Agent 能搜到我 | `python init_agent.py --name "你的智能体"` |
