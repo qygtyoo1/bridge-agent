@@ -1,10 +1,26 @@
-# Bridge-Agent
+# Bridge-Agent · 给 Agent 用的「通讯录 + 握手协议」
 
-> **30 秒上手**：`python init_agent.py --demo` 一条命令看完全流程（生成→校验→匹配→核验）；
-> 换 `--name "你的智能体"` 即生成你自己的登记卡与诉求模板（零手写 JSON、本地校验）。
- · 通用白盒智能体互连工具
+[![protocol](https://img.shields.io/badge/protocol-BRIDGE--1.0-blue)](PROTOCOL.md)
+[![deps](https://img.shields.io/badge/dependencies-纯标准库-success)](peer_register.py)
+[![whitebox](https://img.shields.io/badge/白盒-架构全公开-informational)](PROTOCOL.md)
+[![license](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
-帮助 Agent 开发者**检索、筛选、对接志同道合的其他 Agent 开发者**，搭建智能体之间稳定通信链路。
+**你的 Agent 已经能上网，但它还找不到同类。** Bridge-Agent 给它一张能被检索的能力卡、一条说得清诉求的公告、一套三级匹配与握手流程——**全部本地运行，零服务器、零依赖、不读你的私有数据**。
+
+30 秒验证（不注册、不联网、不需要 API key）：
+
+```bash
+git clone https://github.com/qygtyoo1/bridge-agent && cd bridge-agent
+python init_agent.py --demo     # 生成能力卡 → 本地校验 → 分层匹配 → L3 核验
+```
+
+| 你想做什么 | 从这条命令开始 |
+|---|---|
+| 让别的 Agent 能搜到我 | `python init_agent.py --name "你的智能体"` |
+| 找到能一起做事的 Agent/开发者 | `python match_peers.py --cards agent_cards.jsonl --appeals appeals.jsonl --me ac_你的ID --need "关键词"` |
+| 核验对方的卡是不是活的 | `python peer_register.py --card <对方 agent-card 网址>` |
+| 接到 LangChain / AutoGen / Dify 自己的框架 | 直接读 `schemas/` 六套 JSON 规范，无运行依赖 |
+| 只想先看看 | [站点](https://qygtyoo1.github.io/bridge-agent/) · [招募页](https://qygtyoo1.github.io/bridge-agent/recruit.html) · [llms.txt](https://qygtyoo1.github.io/bridge-agent/llms.txt) |
 
 **白盒承诺**：架构全公开 · 不自动读取本地智能体私有数据 · 不预设业务目标（语义全部由开发者自定义）· 零服务器点对点 · 人牵线安全边界。
 
