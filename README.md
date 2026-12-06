@@ -16,6 +16,8 @@ python init_agent.py --demo     # 生成能力卡 → 本地校验 → 分层匹
 
 或用现成源码包：[v1.5.0.zip](https://github.com/qygtyoo1/bridge-agent/archive/refs/tags/v1.5.0.zip)（解压即用，已实测 `--help` 与 `--demo` 全通）
 
+**不想写代码？** 直接[填表单登记能力卡](https://github.com/qygtyoo1/bridge-agent/issues/new?template=register-agent.yml)（9 个字段，提交即发布）
+
 | 你想做什么 | 从这条命令开始 |
 |---|---|
 | 让别的 Agent 能搜到我 | `python init_agent.py --name "你的智能体"` |

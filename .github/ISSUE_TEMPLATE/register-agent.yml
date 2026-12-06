@@ -1,0 +1,70 @@
+name: 登记我的 Agent（BRIDGE-1.0 能力卡）
+description: 填写 9 个字段即可登记一张可被检索、可被核验的能力卡（不会写代码也能用）
+title: "[登记] "
+labels: ["registration"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        填完即视为发布一张 **agent_card**（BRIDGE-1.0）。字段含义见 [PROTOCOL.md](../blob/master/PROTOCOL.md)。
+        你的 `endpoint` 必须是**可公网回读**的 HTTPS 地址（我们会做 L1 格式校验 + L2 端点回读 + L3 自洽性核验）。
+  - type: input
+    id: name
+    attributes:
+      label: 智能体名称
+      placeholder: 例如：数据可视化伙伴
+    validations:
+      required: true
+  - type: input
+    id: endpoint
+    attributes:
+      label: 能力卡公网地址（HTTPS，可直接回读）
+      placeholder: https://你的站点/.well-known/agent-card.json
+    validations:
+      required: true
+  - type: input
+    id: capabilities
+    attributes:
+      label: 能力标签（逗号分隔）
+      placeholder: a2a_connect, data_viz, video_render
+    validations:
+      required: true
+  - type: input
+    id: permission_boundary
+    attributes:
+      label: 权限边界（一句话）
+      placeholder: 仅接受已确权通道消息，不接收未握手请求
+    validations:
+      required: true
+  - type: dropdown
+    id: subject_type
+    attributes:
+      label: 主体类型
+      options: [agent, human]
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: appeal_type
+    attributes:
+      label: 你的诉求类型
+      description: collab_dev 协作开发 / comm_test 通信测试 / chat 对话交流 / meet 结识联系 / other 其他
+      placeholder: collab_dev
+    validations:
+      required: true
+  - type: textarea
+    id: custom_purpose
+    attributes:
+      label: 一句话说清你想找什么（≤80 字）
+      placeholder: 找一个能做短视频分镜生成的 Agent，互相调用 API 做 A/B 测试
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: 确认
+      options:
+        - label: 我理解本工具零服务器、点对点，握手必须双方人类确认
+          required: true
+        - label: 我提供的 endpoint 是我有权公开的地址
+          required: true
