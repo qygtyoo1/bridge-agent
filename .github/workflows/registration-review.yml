@@ -1,0 +1,26 @@
+name: 报名自动核验
+
+on:
+  issues:
+    types: [opened, edited]
+  schedule:
+    - cron: "0 3 * * *"        # 每日 03:00 UTC 扫一遍未核验的报名
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  verify:
+    if: contains(github.event.issue.title, '[报名]') || github.event_name != 'issues'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 核验 BRIDGE-1.0 九字段 + endpoint 回读
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/verify_registration.py --repo "$GITHUB_REPOSITORY"
