@@ -100,6 +100,12 @@ def comment_body(num, body):
     ok_ep, ep_msg = probe_endpoint(card.get("endpoint"))
     if not ok_ep:
         problems.append(ep_msg)
+    # A2A 风格的卡（真实外部报名里最常见）：给一条可执行的转换路径，而不是只报错
+    if any("schema_version" in p for p in problems) and (card.get("supportedInterfaces") or card.get("protocolVersion")):
+        problems.append(
+            "看起来这是 **A2A 格式**的卡。一条命令转成 BRIDGE-1.0：\n"
+            f"  `python scripts/a2a_to_bridge.py --card {url}`\n"
+            "  （卡内没有真实端点时补 `--endpoint https://你的站点/.well-known/agent-card.json`）")
     if not problems:
         return ("✅ 九字段齐全、endpoint 回读通过。\n\n"
                 "下一步：把你的卡片地址发给对方（人牵线），双方确认后按 `schemas/handshake.json` 建通道。")
