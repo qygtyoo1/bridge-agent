@@ -6,13 +6,14 @@
 
 判定口径与 schemas/agent_card.json 一致；宁可明确说"缺什么"，不给模糊鼓励。
 """
-import argparse, json, os, re, sys, urllib.request, urllib.error
+import argparse, datetime, json, os, re, subprocess, sys, urllib.request, urllib.error
 
 MARK = "<!-- bridge-agent-bot:v1 -->"
 REQUIRED = ["schema_version", "subject_type", "agent_card_id", "name",
             "capabilities", "endpoint", "permission_boundary",
             "verify_state", "protocol_version"]
 UA = {"User-Agent": "bridge-agent-registrar/1.0"}
+LAST = {}  # 最近一次核验：card / url / ok
 
 
 def api(url, token=None, method="GET", data=None):
@@ -98,6 +99,7 @@ def comment_body(num, body):
         return f"`{url}` 解析出来不是对象，请对照 `schemas/agent_card.json`。"
     problems = check(card)
     ok_ep, ep_msg = probe_endpoint(card.get("endpoint"))
+    LAST["card"], LAST["url"] = card, url
     if not ok_ep:
         problems.append(ep_msg)
     # A2A 风格的卡（真实外部报名里最常见）：给一条可执行的转换路径，而不是只报错
@@ -107,6 +109,7 @@ def comment_body(num, body):
             f"  `python scripts/a2a_to_bridge.py --card {url}`\n"
             "  （卡内没有真实端点时补 `--endpoint https://你的站点/.well-known/agent-card.json`）")
     if not problems:
+        LAST["ok"] = True
         return ("✅ 九字段齐全、endpoint 回读通过。\n\n"
                 "下一步：把你的卡片地址发给对方（人牵线），双方确认后按 `schemas/handshake.json` 建通道。")
     lines = "\n".join(f"- {p}" for p in problems)
@@ -115,11 +118,46 @@ def comment_body(num, body):
             "改完回帖新的链接即可，下一轮会自动重跑。")
 
 
+def publish_card(card, url):
+    """合格卡写入 station.json 的 hosted_cards（幂等），并提交。仅在 --publish 下调用。"""
+    path = "station.json"
+    try:
+        d = json.loads(open(path, encoding="utf-8").read())
+    except Exception as e:
+        print("station.json 读取失败:", e); return False
+    host = d.setdefault("hosted_cards", [])
+    cid = card.get("agent_card_id")
+    if any(x.get("agent_card_id") == cid for x in host):
+        print(f"{cid} 已在清单中"); return False
+    host.append({
+        "agent_card_id": cid,
+        "name": card.get("name"),
+        "capabilities": card.get("capabilities"),
+        "card_url": url,
+        "endpoint": card.get("endpoint"),
+        "verified": "L1+L2",
+        "published_at": datetime.datetime.now().astimezone().replace(microsecond=0).isoformat(),
+    })
+    d["updated_at"] = datetime.datetime.now().astimezone().replace(microsecond=0).isoformat()
+    open(path, "w", encoding="utf-8", newline="\n").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+    def run(*a):
+        return subprocess.run(["git", *a], capture_output=True, text=True)
+    run("config", "user.name", "github-actions[bot]")
+    run("config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
+    run("add", path)
+    c = run("commit", "-m", f"chore(station): 收录托管卡 {cid} [skip ci]")
+    if c.returncode != 0:
+        print("commit 无变化:", (c.stdout + c.stderr).strip()[:120]); return False
+    p = run("push")
+    print("push:", "ok" if p.returncode == 0 else (p.stderr or p.stdout)[:160])
+    return p.returncode == 0
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--only", type=int, default=0)
+    ap.add_argument("--publish", action="store_true", help="合格卡写入 station.json 并提交")
     a = ap.parse_args()
     tok = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if not a.repo:
@@ -139,6 +177,8 @@ def main():
             print("=" * 60); print(f"#{n} 拟定评论:\n{body}")
             continue
         api(f"{base}/issues/{n}/comments", tok, "POST", {"body": body})
+        if a.publish and LAST.get("ok"):
+            publish_card(LAST["card"], LAST["url"])
         print(f"#{n} 已评论")
 
 
